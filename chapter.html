@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Chapter — NovelHub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Crimson+Pro:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d0a07;
+      --card: #1a1208;
+      --border: #2e2010;
+      --gold: #c8943a;
+      --gold-light: #e8b96a;
+      --gold-dim: #7a5520;
+      --text: #e8dcc8;
+      --text-dim: #9a8870;
+      --accent: #8b3a3a;
+      --reading-width: 680px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Crimson Pro', serif;
+      font-size: 1.2rem;
+      line-height: 1.85;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 100;
+      opacity: 0.4;
+    }
+
+    /* Top nav */
+    .topbar {
+      padding: 1rem 2rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      position: sticky;
+      top: 0;
+      background: rgba(13,10,7,0.95);
+      backdrop-filter: blur(6px);
+      z-index: 50;
+    }
+
+    .back-btn {
+      color: var(--gold-dim);
+      text-decoration: none;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: color 0.2s;
+    }
+
+    .back-btn:hover { color: var(--gold); }
+
+    .topbar-title {
+      flex: 1;
+      text-align: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 0.9rem;
+      color: var(--text-dim);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .topbar-title span { color: var(--gold); }
+
+    /* Chapter navigation */
+    .ch-nav {
+      display: flex;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .nav-btn {
+      padding: 0.35rem 0.8rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      color: var(--text-dim);
+      font-size: 0.85rem;
+      font-family: 'Crimson Pro', serif;
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .nav-btn:hover:not([disabled]) {
+      border-color: var(--gold-dim);
+      color: var(--gold);
+    }
+
+    .nav-btn[disabled] {
+      opacity: 0.3;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    /* Reader area */
+    .reader {
+      max-width: var(--reading-width);
+      margin: 0 auto;
+      padding: 4rem 2rem 6rem;
+    }
+
+    .chapter-header {
+      text-align: center;
+      margin-bottom: 3rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+
+    .chapter-header::after {
+      content: '✦';
+      position: absolute;
+      bottom: -0.7rem;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--bg);
+      color: var(--gold-dim);
+      padding: 0 1rem;
+      font-size: 0.8rem;
+    }
+
+    .ch-label {
+      font-size: 0.8rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold-dim);
+      margin-bottom: 0.75rem;
+    }
+
+    .ch-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    /* Content paragraphs */
+    .ch-content p {
+      margin-bottom: 1.5rem;
+      color: var(--text);
+      font-weight: 300;
+    }
+
+    .ch-content p:first-child::first-letter {
+      font-family: 'Playfair Display', serif;
+      font-size: 4rem;
+      font-weight: 900;
+      color: var(--gold);
+      float: left;
+      line-height: 0.8;
+      margin: 0.1em 0.1em 0 0;
+    }
+
+    /* Bottom navigation */
+    .bottom-nav {
+      max-width: var(--reading-width);
+      margin: 0 auto;
+      padding: 0 2rem 4rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border);
+      padding-top: 2.5rem;
+    }
+
+    .big-nav-btn {
+      padding: 0.8rem 2rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      color: var(--text);
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .big-nav-btn:hover:not([disabled]) {
+      border-color: var(--gold-dim);
+    }
+
+    .big-nav-btn[disabled] {
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    .chapter-indicator {
+      font-size: 0.9rem;
+      color: var(--text-dim);
+    }
+
+    .chapter-indicator strong { color: var(--gold); }
+
+    /* Loading / error states */
+    .skeleton {
+      background: linear-gradient(90deg, var(--card) 25%, var(--border) 50%, var(--card) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 4px;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .loading-lines { display: flex; flex-direction: column; gap: 0.9rem; }
+    .loading-line { height: 1.2rem; }
+
+    .error-msg {
+      text-align: center;
+      padding: 4rem 0;
+      color: var(--text-dim);
+    }
+
+    .error-msg h2 { font-family: 'Playfair Display', serif; color: var(--accent); margin-bottom: 0.5rem; }
+
+    /* Progress bar */
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--gold-dim), var(--gold));
+      transition: width 0.1s;
+      z-index: 200;
+    }
+  </style>
+</head>
+<body>
+
+<div class="progress-bar" id="progress"></div>
+
+<div class="topbar">
+  <a class="back-btn" id="back-link" href="novel.html">← Novel</a>
+  <div class="topbar-title" id="topbar-title">Loading...</div>
+  <div class="ch-nav">
+    <a class="nav-btn" id="top-prev" href="#">← Prev</a>
+    <a class="nav-btn" id="top-next" href="#">Next →</a>
+  </div>
+</div>
+
+<article class="reader">
+  <header class="chapter-header">
+    <div class="ch-label" id="ch-label">Loading</div>
+    <h1 class="ch-title" id="ch-title"> </h1>
+  </header>
+  <div class="ch-content" id="ch-content">
+    <div class="loading-lines">
+      <div class="skeleton loading-line" style="width:100%"></div>
+      <div class="skeleton loading-line" style="width:92%"></div>
+      <div class="skeleton loading-line" style="width:97%"></div>
+      <div class="skeleton loading-line" style="width:85%"></div>
+      <div class="skeleton loading-line" style="width:100%"></div>
+      <div class="skeleton loading-line" style="width:78%"></div>
+      <div class="skeleton loading-line" style="width:95%"></div>
+      <div class="skeleton loading-line" style="width:60%"></div>
+    </div>
+  </div>
+</article>
+
+<div class="bottom-nav">
+  <a class="big-nav-btn" id="bot-prev" href="#">← Previous</a>
+  <div class="chapter-indicator" id="ch-indicator"></div>
+  <a class="big-nav-btn" id="bot-next" href="#">Next →</a>
+</div>
+
+<script>
+  const WORKER_URL = "https://small-wave-9528.lwinm9965.workers.dev";
+
+  const NOVEL_META = {
+  "shadow-slave": {
+    title: "Shadow Slave",
+    cover: "https://...", // optional
+    description: "Novel description here"
+  },
+};
+
+  const params = new URLSearchParams(location.search);
+  const slug = params.get("slug");
+  const chNum = parseInt(params.get("ch")) || 1;
+
+  if (!slug) location.href = "index.html";
+
+  // Reading progress bar
+  window.addEventListener("scroll", () => {
+    const docH = document.documentElement.scrollHeight - window.innerHeight;
+    const prog = docH > 0 ? (window.scrollY / docH) * 100 : 0;
+    document.getElementById("progress").style.width = prog + "%";
+  });
+
+  function chapterUrl(num) {
+    return `chapter.html?slug=${encodeURIComponent(slug)}&ch=${num}`;
+  }
+
+  function setNavButtons(current, total) {
+    const hasPrev = current > 1;
+    const hasNext = current < total;
+
+    ["top-prev", "bot-prev"].forEach(id => {
+      const el = document.getElementById(id);
+      if (hasPrev) { el.href = chapterUrl(current - 1); el.removeAttribute("disabled"); }
+      else { el.href = "#"; el.setAttribute("disabled", ""); }
+    });
+
+    ["top-next", "bot-next"].forEach(id => {
+      const el = document.getElementById(id);
+      if (hasNext) { el.href = chapterUrl(current + 1); el.removeAttribute("disabled"); }
+      else { el.href = "#"; el.setAttribute("disabled", ""); }
+    });
+
+    document.getElementById("ch-indicator").innerHTML =
+      `Chapter <strong>${current}</strong> / ${total}`;
+  }
+
+  async function loadChapter() {
+    const novelMeta = NOVEL_META[slug] || { title: slug.replace(/-/g, " ").replace(/\b\w/g, c => c.toUpperCase()) };
+
+    document.getElementById("back-link").href = `novel.html?slug=${encodeURIComponent(slug)}`;
+    document.getElementById("topbar-title").innerHTML = `${novelMeta.title} — <span>Ch. ${chNum}</span>`;
+
+    try {
+      const res = await fetch(`${WORKER_URL}/api/novel/${slug}/chapter/${chNum}`);
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
+
+      // Expected JSON structure from Google Drive:
+      // {
+      //   "title": "Chapter Title (optional)",
+      //   "content": ["Paragraph one.", "Paragraph two.", ...]
+      //   OR
+      //   "content": "Full text as a single string"
+      // }
+
+      document.title = `${novelMeta.title} Ch.${chNum} — NovelHub`;
+      document.getElementById("ch-label").textContent = `Chapter ${chNum}`;
+      document.getElementById("ch-title").textContent = data.title || `Chapter ${chNum}`;
+
+      let paragraphs = [];
+      if (Array.isArray(data.content)) {
+        paragraphs = data.content;
+      } else if (typeof data.content === "string") {
+        // Split on double newlines or single newlines
+        paragraphs = data.content.split(/\n\n+|\n/).filter(p => p.trim());
+      }
+
+      if (!paragraphs.length) throw new Error("No content in chapter data.");
+
+      document.getElementById("ch-content").innerHTML =
+        paragraphs.map(p => `<p>${p.trim()}</p>`).join("");
+
+      setNavButtons(chNum, data.total);
+      window.scrollTo(0, 0);
+
+    } catch (err) {
+      document.getElementById("ch-content").innerHTML =
+        `<div class="error-msg"><h2>Failed to load chapter</h2><p>${err.message}</p></div>`;
+      document.getElementById("ch-label").textContent = `Chapter ${chNum}`;
+      document.getElementById("ch-title").textContent = "Error";
+    }
+  }
+
+  loadChapter();
+</script>
+</body>
+</html>
